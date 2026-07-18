@@ -38,8 +38,6 @@
       font-family: 'Outfit', sans-serif;
       overflow-x: hidden;
       height: 100%;
-      cursor: none;
-      /* Custom cursor */
     }
 
     body {
@@ -47,51 +45,6 @@
       display: flex;
       flex-direction: column;
       position: relative;
-    }
-
-    /* ---------- custom cursor ---------- */
-    #cursor-dot,
-    #cursor-ring {
-      position: fixed;
-      top: 0;
-      left: 0;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    #cursor-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--text-blue);
-      transition: width 0.2s, height 0.2s, background 0.2s;
-    }
-
-    #cursor-ring {
-      width: 34px;
-      height: 34px;
-      border: 1px solid rgba(123, 168, 235, 0.5);
-      transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s;
-    }
-
-    body:hover #cursor-dot,
-    body:hover #cursor-ring {
-      opacity: 1;
-    }
-
-    /* Hover states for cursor */
-    .cursor-hover #cursor-dot {
-      width: 0px;
-      height: 0px;
-    }
-
-    .cursor-hover #cursor-ring {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.2);
-      border-color: transparent;
-      backdrop-filter: blur(2px);
     }
 
     /* ---------- background atmosphere ---------- */
@@ -778,10 +731,6 @@
     </defs>
   </svg>
 
-  <!-- Custom Cursor -->
-  <div id="cursor-dot"></div>
-  <div id="cursor-ring"></div>
-
   <div class="bg-layer" id="bgLayer">
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
@@ -872,41 +821,6 @@
   <script>
     (function () {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      /* ---------------- custom cursor ---------------- */
-      const cursorDot = document.getElementById('cursor-dot');
-      const cursorRing = document.getElementById('cursor-ring');
-      let mouseX = window.innerWidth / 2;
-      let mouseY = window.innerHeight / 2;
-      let ringX = mouseX;
-      let ringY = mouseY;
-
-      if (!reduced) {
-        window.addEventListener('mousemove', (e) => {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-        });
-
-        const renderCursor = () => {
-          cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
-          // Lerp for the ring
-          ringX += (mouseX - ringX) * 0.15;
-          ringY += (mouseY - ringY) * 0.15;
-          cursorRing.style.transform = `translate(${ringX}px, ${ringY}px)`;
-          requestAnimationFrame(renderCursor);
-        };
-        requestAnimationFrame(renderCursor);
-
-        // Hover states for interactables
-        document.querySelectorAll('.interactable, .card, .dot, .arrow').forEach(el => {
-          el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-          el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-        });
-      } else {
-        cursorDot.style.display = 'none';
-        cursorRing.style.display = 'none';
-        document.body.style.cursor = 'auto';
-      }
 
       /* ---------------- mouse parallax for background ---------------- */
       const bgLayer = document.getElementById('bgLayer');
