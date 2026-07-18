@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hai zee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js"></script>
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --blob-blue: #A9C6EC;
+      --blob-lavender: #CDB8EA;
+      --text-blue: #7ba8eb;
+      --text-lavender: #b692ec;
+      --glass-bg: rgba(255, 255, 255, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --shadow-color: rgba(100, 110, 150, 0.16);
+      --shadow-color-strong: rgba(90, 100, 145, 0.26);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background: var(--bg);
+      color: #2a2a2e;
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      height: 100%;
+      cursor: none;
+      /* Custom cursor */
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ---------- custom cursor ---------- */
+    #cursor-dot,
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    #cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-blue);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+    }
+
+    #cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(123, 168, 235, 0.5);
+      transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s;
+    }
+
+    body:hover #cursor-dot,
+    body:hover #cursor-ring {
+      opacity: 1;
+    }
+
+    /* Hover states for cursor */
+    .cursor-hover #cursor-dot {
+      width: 0px;
+      height: 0px;
+    }
+
+    .cursor-hover #cursor-ring {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border-color: transparent;
+      backdrop-filter: blur(2px);
+    }
+
+    /* ---------- background atmosphere ---------- */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.45;
+      will-change: transform;
+      transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .blob-1 {
+      width: 50vw;
+      height: 50vw;
+      top: -15vw;
+      left: -15vw;
+      background: radial-gradient(circle at 30% 30%, var(--blob-blue), transparent 70%);
+      animation: float1 24s ease-in-out infinite alternate;
+    }
+
+    .blob-2 {
+      width: 45vw;
+      height: 45vw;
+      bottom: -20vw;
+      right: -10vw;
+      background: radial-gradient(circle at 60% 60%, var(--blob-lavender), transparent 70%);
+      animation: float2 28s ease-in-out infinite alternate;
+    }
+
+    .blob-3 {
+      width: 35vw;
+      height: 35vw;
+      top: 35%;
+      left: 55%;
+      background: radial-gradient(circle at 50% 50%, #cfe0f5, transparent 70%);
+      opacity: 0.3;
+      animation: float3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 {
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+
+      100% {
+        transform: translate(6vw, 4vw) scale(1.1) rotate(15deg);
+      }
+    }
+
+    @keyframes float2 {
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+
+      100% {
+        transform: translate(-5vw, -6vw) scale(1.15) rotate(-10deg);
+      }
+    }
+
+    @keyframes float3 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(-3vw, 4vw) scale(1.05);
+      }
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(180, 190, 230, 0.2));
+      opacity: 0.3;
+      will-change: transform, opacity;
+    }
+
+    /* ---------- hero ---------- */
+    .hero {
+      position: relative;
+      z-index: 2;
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 6vw;
+    }
+
+    .hero-text {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 200;
+      letter-spacing: 0.02em;
+      font-size: clamp(3.5rem, 12vw, 9.5rem);
+      line-height: 1.1;
+      position: relative;
+      display: inline-block;
+      user-select: none;
+      perspective: 1000px;
+    }
+
+    .hero-text .char {
+      display: inline-block;
+      background: linear-gradient(100deg, var(--text-blue) 0%, #a491e8 45%, var(--text-lavender) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 15px rgba(160, 150, 225, 0.1));
+      will-change: transform, opacity, filter;
+      transition: filter 0.4s ease;
+    }
+
+    .hero-text:hover .char {
+      filter: drop-shadow(0 0 25px rgba(160, 150, 225, 0.5));
+    }
+
+    /* Glow behind text */
+    .hero-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(circle, rgba(160, 150, 225, 0.15) 0%, transparent 60%);
+      filter: blur(20px);
+      z-index: -1;
+      opacity: 0;
+    }
+
+    /* ---------- gallery ---------- */
+    .gallery-section {
+      position: relative;
+      z-index: 2;
+      padding: 0 0 12vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .gallery-outer {
+      position: relative;
+      width: 100%;
+      max-width: 1600px;
+      padding: 4vw 0;
+    }
+
+    .gallery {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      perspective: 1600px;
+      padding-bottom: 20px;
+    }
+
+    .gallery::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gallery.dragging {
+      scroll-snap-type: none;
+    }
+
+    .track {
+      display: flex;
+      align-items: center;
+      gap: clamp(24px, 3vw, 50px);
+      padding: 6vw 50vw;
+      /* ensure it can scroll to center the first/last */
+      width: max-content;
+    }
+
+    .card {
+      position: relative;
+      flex: 0 0 auto;
+      width: clamp(220px, 25vw, 360px);
+      height: clamp(300px, 34vw, 480px);
+      border-radius: 28px;
+      overflow: hidden;
+      scroll-snap-align: center;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px -18px var(--shadow-color);
+      transform-style: preserve-3d;
+      will-change: transform, filter, opacity;
+      transition: box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0;
+      /* for initial entrance */
+    }
+
+    .card:hover {
+      box-shadow: 0 40px 80px -15px var(--shadow-color-strong);
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Shimmer effect on card */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.4) 50%, transparent 80%);
+      transform: translateX(-100%);
+      transition: transform 0.8s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      transform: translateX(100%);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.15) 100%);
+      pointer-events: none;
+      opacity: 0.5;
+      transition: opacity 0.5s ease;
+      z-index: 1;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.02);
+    }
+
+    .card:hover img {
+      transform: scale(1.1);
+    }
+
+    /* arrows */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      box-shadow: 0 10px 30px -12px var(--shadow-color);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, opacity 0.4s ease, background 0.4s ease;
+      opacity: 0.8;
+    }
+
+    .arrow:hover {
+      transform: translateY(-50%) scale(1.12);
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 15px 40px -10px var(--shadow-color-strong);
+    }
+
+    .arrow:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    .arrow.left {
+      left: clamp(10px, 3vw, 40px);
+    }
+
+    .arrow.right {
+      right: clamp(10px, 3vw, 40px);
+    }
+
+    .arrow svg {
+      width: 20px;
+      height: 20px;
+      stroke: #5a5d75;
+      transition: stroke 0.3s ease;
+    }
+
+    .arrow:hover svg {
+      stroke: #2a2a2e;
+    }
+
+    @media (max-width: 640px) {
+      .arrow {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    /* dots */
+    .dots {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(100, 100, 120, 0.2);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease, width 0.5s ease;
+      position: relative;
+    }
+
+    .dot::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+    }
+
+    .dot:hover {
+      background: rgba(100, 100, 120, 0.4);
+      transform: scale(1.2);
+    }
+
+    .dot.active {
+      background: linear-gradient(135deg, var(--text-blue), var(--text-lavender));
+      width: 28px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(160, 150, 225, 0.4);
+    }
+
+    /* ---------- letter section (book) ---------- */
+    .letter-section {
+      position: relative;
+      z-index: 2;
+      padding: 5vw 4vw 16vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .book-container {
+      position: relative;
+      width: 90%;
+      max-width: 450px;
+      aspect-ratio: 1 / 1.35;
+      perspective: 2500px;
+      cursor: pointer;
+      container-type: inline-size;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+      box-shadow: 20px 20px 50px rgba(0, 0, 0, 0.15);
+      border-radius: 4px 16px 16px 4px;
+    }
+
+    /* Adjust the entire book position when opened */
+    .book.is-open {
+      transform: translateX(45%) rotateX(5deg);
+      box-shadow: 10px 20px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    @media (max-width: 768px) {
+      .book.is-open {
+        transform: translateX(25%) scale(0.7) rotateX(5deg);
+      }
+    }
+
+    /* Book parts */
+    .book-cover, .book-page, .book-back {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+      border-radius: 4px 16px 16px 4px;
+    }
+
+    /* Back cover */
+    .book-back {
+      background: #2a2a35;
+      transform: translateZ(-2px);
+      border-radius: 4px 16px 16px 4px;
+    }
+    
+    .book-back::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      left: 60px;
+      width: 24px;
+      height: 60px;
+      background: #90303d;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%);
+      z-index: -1;
+    }
+
+    /* Right page (the letter) */
+    .book-page {
+      background-color: #fdfbf7;
+      background-image: 
+        linear-gradient(90deg, transparent 10cqi, rgba(220, 150, 150, 0.35) 10cqi, rgba(220, 150, 150, 0.35) 10.5cqi, transparent 10.5cqi),
+        linear-gradient(transparent, transparent calc(10cqi - 1px), #e1d7d1 calc(10cqi - 1px), #e1d7d1 10cqi, transparent 10cqi);
+      background-size: 100% 100%, 100% 10cqi;
+      background-position: 0 0, 0 3cqi;
+      border-left: 2px solid rgba(0,0,0,0.05);
+      padding: 5cqi 3cqi 2cqi 11.5cqi;
+      overflow: hidden;
+    }
+
+    /* Front cover wrapper */
+    .book-cover {
+      z-index: 4;
+    }
+    .book.is-open .book-cover {
+      transform: rotateY(-165deg);
+    }
+
+    .cover-front, .cover-back {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      backface-visibility: hidden;
+      border-radius: 4px 16px 16px 4px;
+    }
+
+    .cover-front {
+      background: #2a2a35;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 60%),
+        linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%, rgba(0,0,0,0.4) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      border-left: 16px solid #1a1a24;
+      box-shadow: inset 4px 0 10px rgba(0,0,0,0.5), inset -2px 0 5px rgba(255,255,255,0.1);
+    }
+    
+    .cover-front::before {
+      content: '';
+      position: absolute;
+      inset: 12px 12px 12px 28px;
+      border: 1px solid rgba(235, 195, 120, 0.3);
+      border-radius: 2px 8px 8px 2px;
+      pointer-events: none;
+    }
+
+    .cover-front h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      font-weight: 500;
+      letter-spacing: 6px;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+      text-align: center;
+    }
+    
+    .cover-front p {
+      font-size: 0.85rem;
+      color: #ebc378;
+      opacity: 0.7;
+      font-weight: 300;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .cover-back {
+      background: #1e1e26;
+      background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px);
+      transform: rotateY(180deg);
+      border-right: 16px solid #1a1a24;
+      border-radius: 16px 4px 4px 16px;
+      box-shadow: inset -4px 0 15px rgba(0,0,0,0.6);
+    }
+
+    .letter-content {
+      position: relative;
+      z-index: 5;
+      font-family: 'Caveat', cursive;
+      font-size: 6.5cqi;
+      line-height: 10cqi;
+      color: #4a4542;
+      font-weight: 500;
+    }
+
+    .letter-content p {
+      margin-bottom: 2cqi;
+    }
+
+    .letter-content .highlight {
+      color: var(--text-lavender);
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .blob,
+      .particle,
+      .card img,
+      .card,
+      .arrow,
+      .dot {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+
+    /* love particles */
+    .heart-particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+      filter: drop-shadow(0 4px 10px rgba(255, 150, 180, 0.4));
+    }
+
+    /* ---------- deal section grand finale ---------- */
+    .deal-section {
+      padding: 10vw 4vw 20vw;
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logos-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(2rem, 8vw, 6rem);
+      position: relative;
+    }
+
+    /* glowing aura behind logos */
+    .logos-container::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60%;
+      height: 150%;
+      background: radial-gradient(circle, rgba(160, 180, 255, 0.15) 0%, transparent 70%);
+      filter: blur(40px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .logo-wrapper {
+      width: clamp(100px, 20vw, 180px);
+      height: clamp(100px, 20vw, 180px);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .logo-wrapper:hover {
+      transform: scale(1.15) translateY(-10px) rotate(2deg);
+    }
+
+    .logo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.15));
+    }
+
+    .transfer-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-lavender);
+      position: relative;
+      z-index: 2;
+    }
+
+    .transfer-arrow svg {
+      width: clamp(40px, 8vw, 80px);
+      height: clamp(40px, 8vw, 80px);
+      stroke: url(#arrowGradient);
+      filter: drop-shadow(0 4px 12px rgba(180, 160, 255, 0.4));
+      animation: slidePulse 2s infinite ease-in-out;
+    }
+
+    @keyframes slidePulse {
+
+      0%,
+      100% {
+        transform: translateX(-10px) scale(0.95);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: translateX(10px) scale(1.05);
+        opacity: 1;
+      }
+    }
+
+    .deal-text-wrapper {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .deal-text {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #5b6290, #958bd8, #ff9a9e);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 4s infinite linear;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.05));
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    .deal-subtext {
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      color: #8b92b2;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Heart Gradient Defs -->
+  <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff9a9e" />
+        <stop offset="100%" stop-color="#fecfef" />
+        <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#958bd8" />
+          <stop offset="100%" stop-color="#ff9a9e" />
+        </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Custom Cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <div class="bg-layer" id="bgLayer">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div id="particles"></div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-text" id="heroText">
+      <div class="hero-glow"></div>
+      <!-- Text will be split by JS for stagger animation -->
+      hai zee
+    </div>
+  </section>
+
+  <section class="gallery-section" id="gallerySection">
+    <div class="gallery-outer">
+      <div class="arrow left interactable" id="arrowLeft" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </div>
+      <div class="gallery interactable" id="gallery" tabindex="0">
+        <div class="track" id="track"></div>
+      </div>
+      <div class="arrow right interactable" id="arrowRight" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </div>
+    </div>
+    <div class="dots interactable" id="dots"></div>
+  </section>
+
+  <section class="letter-section" id="letterSection">
+    <div class="book-container interactable" id="bookContainer" onclick="document.getElementById('book').classList.toggle('is-open')">
+      <div class="book" id="book">
+        
+        <!-- Back Cover -->
+        <div class="book-back"></div>
+        
+        <!-- The Page (Letter) -->
+        <div class="book-page">
+          <div class="letter-content">
+            <p>Hai <span class="highlight">Zee</span>,</p>
+            <p>Cuma mau bilang kalau kamu itu imut, cantik, dan luar biasa banget.</p>
+            <p>Semoga jalan kamu ke depan lurus, lancar dapat beasiswa, dan keterima di STIS. Aamiin!</p>
+            <p>Tetap jadi dirimu sendiri yang menggemaskan ya. Semoga hari-harimu selalu dipenuhi dengan kebahagiaan dan senyuman yang manis!</p>
+            <p style="text-align: right; margin-top: 5cqi; padding-right: 4cqi;">- with love</p>
+          </div>
+        </div>
+        
+        <!-- Front Cover -->
+        <div class="book-cover">
+          <div class="cover-front">
+            <h3>For Zee</h3>
+            <p>(Click to open)</p>
+          </div>
+          <div class="cover-back"></div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <section class="deal-section" id="dealSection">
+    <div class="logos-container interactable">
+      <div class="logo-wrapper" id="logoITS">
+        <img src="foto/Institut_Teknologi_Sepuluh_Nopember_seal.svg" alt="ITS Logo">
+      </div>
+      <div class="transfer-arrow" id="dealArrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#arrowGradient)" stroke-width="2.5" stroke-linecap="round"
+          stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </div>
+      <div class="logo-wrapper" id="logoSTIS">
+        <img src="foto/STIS.jpg" alt="STIS Logo" style="border-radius: 50%;">
+      </div>
+    </div>
+    <div class="deal-text-wrapper">
+      <h2 class="deal-text">Deal Transfer 2026</h2>
+      <div class="deal-subtext">ITS to STIS ✨</div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------------- custom cursor ---------------- */
+      const cursorDot = document.getElementById('cursor-dot');
+      const cursorRing = document.getElementById('cursor-ring');
+      let mouseX = window.innerWidth / 2;
+      let mouseY = window.innerHeight / 2;
+      let ringX = mouseX;
+      let ringY = mouseY;
+
+      if (!reduced) {
+        window.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+        });
+
+        const renderCursor = () => {
+          cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+          // Lerp for the ring
+          ringX += (mouseX - ringX) * 0.15;
+          ringY += (mouseY - ringY) * 0.15;
+          cursorRing.style.transform = `translate(${ringX}px, ${ringY}px)`;
+          requestAnimationFrame(renderCursor);
+        };
+        requestAnimationFrame(renderCursor);
+
+        // Hover states for interactables
+        document.querySelectorAll('.interactable, .card, .dot, .arrow').forEach(el => {
+          el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+          el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+      } else {
+        cursorDot.style.display = 'none';
+        cursorRing.style.display = 'none';
+        document.body.style.cursor = 'auto';
+      }
+
+      /* ---------------- mouse parallax for background ---------------- */
+      const bgLayer = document.getElementById('bgLayer');
+      if (!reduced) {
+        window.addEventListener('mousemove', (e) => {
+          const x = (e.clientX / window.innerWidth - 0.5) * 20;
+          const y = (e.clientY / window.innerHeight - 0.5) * 20;
+          bgLayer.style.transform = `translate(${x}px, ${y}px)`;
+        });
+      }
+
+      /* ---------------- particles ---------------- */
+      const particleWrap = document.getElementById('particles');
+      const particleCount = reduced ? 0 : 35;
+      const particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = 1.5 + Math.random() * 5;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = Math.random() * 100 + 'vh';
+        particleWrap.appendChild(p);
+        particles.push({
+          el: p,
+          baseX: parseFloat(p.style.left),
+          baseY: parseFloat(p.style.top),
+          speed: 0.15 + Math.random() * 0.4,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2
+        });
+      }
+
+      function animateParticles(t) {
+        particles.forEach(p => {
+          const y = p.baseY + Math.sin(t * 0.0001 * p.speed + p.phaseY) * 3;
+          const x = p.baseX + Math.cos(t * 0.0001 * p.speed + p.phaseX) * 2;
+          p.el.style.transform = `translate(${x - p.baseX}vw, ${y - p.baseY}vh)`;
+          p.el.style.opacity = 0.1 + Math.sin(t * 0.0002 * p.speed + p.phaseX) * 0.2;
+        });
+        requestAnimationFrame(animateParticles);
+      }
+      if (!reduced) requestAnimationFrame(animateParticles);
+
+      /* ---------------- lenis smooth scroll ---------------- */
+      let lenis;
+      if (!reduced && window.Lenis) {
+        lenis = new Lenis({ duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+      }
+
+      /* ---------------- text splitting for hero ---------------- */
+      const heroTextWrap = document.getElementById('heroText');
+      const textContent = "hai zee";
+      heroTextWrap.innerHTML = '<div class="hero-glow"></div>'; // Keep glow
+
+      // Create chars
+      textContent.split('').forEach(char => {
+        if (char === ' ') {
+          heroTextWrap.appendChild(document.createTextNode('\u00A0'));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = char;
+          heroTextWrap.appendChild(span);
+        }
+      });
+
+      /* ---------------- GSAP Entrance Animations ---------------- */
+      if (window.gsap && window.ScrollTrigger && !reduced) {
+        gsap.registerPlugin(ScrollTrigger);
+        const tl = gsap.timeline();
+
+        // Animate hero glow
+        tl.to('.hero-glow', { opacity: 1, duration: 2, ease: "power2.inOut" }, 0.5);
+
+        // Stagger characters
+        tl.fromTo('.char',
+          { y: 80, opacity: 0, rotateX: -60, transformOrigin: "50% 100%" },
+          { y: 0, opacity: 1, rotateX: 0, duration: 1.2, stagger: 0.08, ease: 'back.out(1.4)' },
+          0.2
+        );
+
+        // Animate letter section on scroll
+        gsap.fromTo('#letterSection',
+          { y: 100, opacity: 0, rotateX: 20 },
+          {
+            y: 0, opacity: 1, rotateX: 0,
+            duration: 1.5,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '#letterSection',
+              start: 'top 80%',
+            }
+          }
+        );
+
+        // Animate deal section
+        gsap.fromTo('#logoITS',
+          { x: -100, opacity: 0, rotation: -20 },
+          { x: 0, opacity: 1, rotation: 0, duration: 1.5, ease: 'elastic.out(1, 0.7)', scrollTrigger: { trigger: '#dealSection', start: 'top 75%' } }
+        );
+        gsap.fromTo('#logoSTIS',
+          { x: 100, opacity: 0, rotation: 20 },
+          { x: 0, opacity: 1, rotation: 0, duration: 1.5, ease: 'elastic.out(1, 0.7)', scrollTrigger: { trigger: '#dealSection', start: 'top 75%' } }
+        );
+        gsap.fromTo('#dealArrow',
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 1, delay: 0.5, ease: 'back.out(2)', scrollTrigger: { trigger: '#dealSection', start: 'top 75%' } }
+        );
+        gsap.fromTo('.deal-text-wrapper',
+          { y: 50, opacity: 0, scale: 0.9 },
+          { y: 0, opacity: 1, scale: 1, duration: 1.2, delay: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '#dealSection', start: 'top 75%' } }
+        );
+
+      } else {
+        document.querySelectorAll('.char').forEach(c => { c.style.opacity = 1; c.style.transform = 'none'; });
+        document.querySelector('.hero-glow').style.opacity = 1;
+      }
+
+      /* subtle hero parallax on scroll */
+      window.addEventListener('scroll', () => {
+        if (reduced) return;
+        const sc = window.scrollY;
+        heroTextWrap.style.transform = `translateY(${sc * 0.2}px) scale(${1 - sc * 0.0005})`;
+      }, { passive: true });
+
+      /* ---------------- gallery data ---------------- */
+      const images = [
+        'foto/foto (1).jpeg',
+        'foto/foto (2).jpeg',
+        'foto/foto (3).jpeg',
+        'foto/foto (4).jpeg'
+      ];
+      const baseCount = images.length;
+
+      const track = document.getElementById('track');
+      const gallery = document.getElementById('gallery');
+      const dotsWrap = document.getElementById('dots');
+
+      // build 7 sets for robust infinite loop illusion
+      const sets = 7;
+      const allCards = [];
+      for (let s = 0; s < sets; s++) {
+        images.forEach((src, i) => {
+          const card = document.createElement('div');
+          card.className = 'card interactable';
+          card.dataset.index = i;
+          const img = document.createElement('img');
+          img.src = src;
+          img.loading = 'lazy';
+          img.alt = 'gallery image ' + (i + 1);
+          img.draggable = false;
+          card.appendChild(img);
+          track.appendChild(card);
+          allCards.push(card);
+
+          // Card 3D Hover Effect
+          if (!reduced) {
+            card.addEventListener('mousemove', (e) => {
+              const rect = card.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              const centerX = rect.width / 2;
+              const centerY = rect.height / 2;
+              const rotateX = ((y - centerY) / centerY) * -8;
+              const rotateY = ((x - centerX) / centerX) * 8;
+
+              gsap.to(card.querySelector('img'), {
+                x: (x - centerX) * -0.05,
+                y: (y - centerY) * -0.05,
+                duration: 0.5, ease: 'power2.out'
+              });
+            });
+
+            card.addEventListener('mouseleave', () => {
+              gsap.to(card.querySelector('img'), {
+                x: 0, y: 0,
+                duration: 0.8, ease: 'power2.out'
+              });
+            });
+          }
+        });
+      }
+
+      // dots
+      const dotEls = [];
+      images.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'dot interactable';
+        d.addEventListener('click', () => goToIndex(i));
+        dotsWrap.appendChild(d);
+        dotEls.push(d);
+      });
+
+      let cardStep = 0;
+      let setWidth = 0;
+
+      function measure() {
+        const c0 = allCards[0];
+        const c1 = allCards[1];
+        cardStep = c1.offsetLeft - c0.offsetLeft;
+        setWidth = cardStep * baseCount;
+      }
+
+      function centerInit() {
+        measure();
+        gallery.scrollLeft = setWidth * 3; // start at middle set (index 3 out of 0..6)
+
+        // Entrance animation for cards
+        if (window.gsap && !reduced) {
+          gsap.to('.card', {
+            opacity: 1,
+            duration: 0.8,
+            stagger: {
+              each: 0.05,
+              from: "center"
+            },
+            ease: 'power2.out',
+            delay: 0.8
+          });
+        } else {
+          document.querySelectorAll('.card').forEach(c => c.style.opacity = 1);
+        }
+      }
+
+      window.addEventListener('load', centerInit);
+      window.addEventListener('resize', () => {
+        const ratio = gallery.scrollLeft / (setWidth || 1);
+        measure();
+        gallery.scrollLeft = ratio * setWidth;
+      });
+
+      /* infinite wrap check */
+      function wrapCheck() {
+        if (!setWidth) return;
+        // With 7 sets, bounds are safe between 2 and 5.
+        if (gallery.scrollLeft < setWidth * 2) {
+          gallery.scrollLeft += setWidth * 2;
+        } else if (gallery.scrollLeft > setWidth * 5) {
+          gallery.scrollLeft -= setWidth * 2;
+        }
+      }
+
+      /* visual transform loop */
+      let currentActiveCard = null;
+      function updateCardTransforms() {
+        const rect = gallery.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        let activeRelIndex = 0;
+        let minDist = Infinity;
+
+        allCards.forEach((card) => {
+          const cRect = card.getBoundingClientRect();
+          const cCenter = cRect.left + cRect.width / 2;
+          const dist = cCenter - centerX;
+          const norm = Math.max(-1, Math.min(1, dist / (rect.width / 2.5)));
+          const absNorm = Math.min(1, Math.abs(dist) / (cardStep * 1.8));
+
+          // Enhanced 3D transforms
+          const scale = 1.15 - absNorm * 0.35;
+          const blur = absNorm * 6;
+          const opacity = Math.max(0, 1 - absNorm * 0.6);
+          const rotY = norm * -18; // More pronounced rotation
+          const translateZ = -absNorm * 120; // Deeper Z translation
+
+          if (!reduced) {
+            card.style.transform = `perspective(1800px) rotateY(${rotY}deg) translateZ(${translateZ}px) scale(${scale})`;
+            card.style.filter = `blur(${blur}px)`;
+            // Only override opacity after entrance animation is done (GSAP handles initial)
+            if (card.style.opacity !== "0") card.style.opacity = opacity;
+          } else {
+            card.style.transform = 'none';
+            card.style.filter = 'none';
+            card.style.opacity = 1;
+          }
+
+          const adist = Math.abs(dist);
+          if (adist < minDist) {
+            minDist = adist;
+            activeRelIndex = parseInt(card.dataset.index, 10);
+            currentActiveCard = card;
+          }
+        });
+
+        dotEls.forEach((d, i) => d.classList.toggle('active', i === activeRelIndex));
+      }
+
+      let rafPending = false;
+      function onGalleryScroll() {
+        wrapCheck();
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(() => {
+            updateCardTransforms();
+            rafPending = false;
+          });
+        }
+      }
+      gallery.addEventListener('scroll', onGalleryScroll, { passive: true });
+
+      function loopTick() {
+        updateCardTransforms();
+        requestAnimationFrame(loopTick);
+      }
+      requestAnimationFrame(loopTick);
+
+      /* ---------------- navigation ---------------- */
+      function scrollByCards(n) {
+        gallery.scrollTo({ left: gallery.scrollLeft + n * cardStep, behavior: 'smooth' });
+      }
+
+      document.getElementById('arrowLeft').addEventListener('click', () => scrollByCards(-1));
+      document.getElementById('arrowRight').addEventListener('click', () => scrollByCards(1));
+
+      gallery.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); scrollByCards(-1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); scrollByCards(1); }
+      });
+
+      function currentRelIndex() {
+        const rel = ((gallery.scrollLeft % setWidth) + setWidth) % setWidth;
+        return Math.round(rel / cardStep) % baseCount;
+      }
+
+      function goToIndex(i) {
+        const cur = currentRelIndex();
+        let diff = i - cur;
+        if (diff > baseCount / 2) diff -= baseCount;
+        if (diff < -baseCount / 2) diff += baseCount;
+        scrollByCards(diff);
+      }
+
+      /* ---------------- mouse wheel & drag ---------------- */
+      gallery.addEventListener('wheel', (e) => {
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) < 1) return;
+        e.preventDefault();
+        gallery.scrollLeft += delta * 1.5;
+      }, { passive: false });
+
+      let isDown = false;
+      let startX = 0;
+      let startScroll = 0;
+      let moved = false;
+
+      gallery.addEventListener('mousedown', (e) => {
+        isDown = true;
+        moved = false;
+        gallery.classList.add('dragging');
+        startX = e.pageX;
+        startScroll = gallery.scrollLeft;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const dx = e.pageX - startX;
+        if (Math.abs(dx) > 4) moved = true;
+        gallery.scrollLeft = startScroll - dx;
+      });
+
+      function endDrag() {
+        if (!isDown) return;
+        isDown = false;
+        gallery.classList.remove('dragging');
+        // Snap to nearest on end drag using GSAP for smooth feel
+        const snapTo = Math.round(gallery.scrollLeft / cardStep) * cardStep;
+        if (window.gsap && !reduced && moved) {
+          gsap.to(gallery, { scrollTo: { x: snapTo }, duration: 0.5, ease: "power2.out" });
+        }
+      }
+      window.addEventListener('mouseup', endDrag);
+      window.addEventListener('mouseleave', endDrag);
+
+      gallery.addEventListener('click', (e) => {
+        if (moved) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+
+      /* ---------------- love animations ---------------- */
+      function spawnHeartInCard(x, y) {
+        if (reduced || !window.gsap || !currentActiveCard) return;
+
+        const heart = document.createElement('div');
+        heart.className = 'heart-particle';
+        heart.innerHTML = `<svg viewBox="0 0 32 29.6" fill="url(#heartGradient)"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>`;
+
+        const size = 10 + Math.random() * 20;
+        heart.style.width = size + 'px';
+        heart.style.height = size + 'px';
+
+        const cardWidth = currentActiveCard.offsetWidth;
+        const cardHeight = currentActiveCard.offsetHeight;
+
+        const startX = x !== undefined ? x : (cardWidth / 2) + (Math.random() - 0.5) * (cardWidth * 0.8);
+        const startY = y !== undefined ? y : cardHeight + (Math.random() * 20); // spawn at the bottom of the card
+
+        heart.style.left = startX + 'px';
+        heart.style.top = startY + 'px';
+
+        currentActiveCard.appendChild(heart);
+
+        gsap.to(heart, {
+          y: startY - (cardHeight * 0.8) - Math.random() * 100,
+          x: startX + (Math.random() - 0.5) * 60,
+          rotation: (Math.random() - 0.5) * 120,
+          duration: 2 + Math.random() * 1.5,
+          ease: 'power1.out',
+          onComplete: () => heart.remove()
+        });
+
+        gsap.fromTo(heart,
+          { opacity: 0, scale: 0 },
+          { opacity: 0.8, scale: 1, duration: 0.6, ease: 'back.out(2)' }
+        );
+        gsap.to(heart, {
+          opacity: 0,
+          duration: 1,
+          delay: 1 + Math.random() * 1,
+          ease: 'power1.inOut'
+        });
+      }
+
+      // Spawn periodically in active card
+      setInterval(() => {
+        if (!document.hidden) spawnHeartInCard();
+      }, 400);
+
+      // Burst on gallery interactions
+      gallery.addEventListener('mousedown', (e) => {
+        if (!currentActiveCard) return;
+        const rect = currentActiveCard.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        // Check if click was inside the active card
+        if (x > 0 && x < rect.width && y > 0 && y < rect.height) {
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => spawnHeartInCard(x + (Math.random() - 0.5) * 80, y + (Math.random() - 0.5) * 80), i * 60);
+          }
+        } else {
+          // Otherwise just burst random spots
+          for (let i = 0; i < 3; i++) {
+            setTimeout(() => spawnHeartInCard(), i * 100);
+          }
+        }
+      });
+
+    })();
+  </script>
+</body>
+
+</html>
